@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="屏衡：每天上传一张屏幕使用时长截图，在年度日历里留下克制的证据。"
+    />
+    <meta name="theme-color" content="#143a32" />
+    <title>屏衡 · 屏幕时间自律打卡</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <div class="page-grain" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="屏衡首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42">
+            <rect x="3" y="7" width="36" height="25" rx="7"></rect>
+            <path d="M13 37h16M18 32v5M24 32v5"></path>
+            <path class="brand-mark-pulse" d="M10 20h6l3-6 4 12 3-6h6"></path>
+          </svg>
+        </span>
+        <span>
+          <strong>屏衡</strong>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <span class="local-note">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5.5 8V6.5a4.5 4.5 0 0 1 9 0V8"></path>
+            <rect x="3" y="8" width="14" height="10" rx="2.5"></rect>
+          </svg>
+          数据仅保存在本机
+        </span>
+        <button class="icon-button" id="journalButton" type="button" aria-label="札记库">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v13H7.5A2.5 2.5 0 0 1 5 17.5v-13Z"></path>
+            <path d="M8 4.5v15M11 8h5M11 11h4"></path>
+          </svg>
+          <span>札记库</span>
+        </button>
+        <button class="icon-button" id="settingsButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path>
+            <circle cx="16" cy="7" r="2"></circle>
+            <circle cx="8" cy="17" r="2"></circle>
+          </svg>
+          <span>习惯设置</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="today-label" id="todayLabel">今天</p>
+          <h1>让屏幕之外的生活，<br />每天多一点。</h1>
+          <p class="hero-description" id="heroDescription">
+            每天结束后上传昨日的使用截图，确认屏幕时间是否守住上限；今天已经结束时，也可以直接上传今日截图。
+          </p>
+          <div class="hero-actions">
+            <button class="primary-button" id="previousDayButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"></path>
+                <path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path>
+              </svg>
+              <span id="previousDayButtonText">昨日打卡</span>
+            </button>
+            <button class="secondary-button hero-secondary" id="checkinButton" type="button">
+              今日打卡
+            </button>
+            <button class="text-button" id="manualButton" type="button">
+              手动记录
+            </button>
+          </div>
+        </div>
+
+        <div class="today-meter" aria-label="昨日屏幕时间与今日上限">
+          <div class="meter-heading">
+            <span>昨日屏幕时间</span>
+            <span class="status-badge is-empty" id="todayStatusBadge">待记录</span>
+          </div>
+          <div class="meter-body">
+            <div class="gauge-wrap">
+              <svg class="gauge" viewBox="0 0 140 140" aria-hidden="true">
+                <circle class="gauge-track" cx="70" cy="70" r="58"></circle>
+                <circle class="gauge-progress" id="gaugeProgress" cx="70" cy="70" r="58"></circle>
+              </svg>
+              <div class="gauge-center">
+                <strong id="todayDuration">—</strong>
+                <span id="todayDurationCaption">尚未打卡</span>
+              </div>
+            </div>
+            <div class="threshold-block">
+              <span>今日上限</span>
+              <strong id="thresholdText">4 小时 30 分</strong>
+              <p id="meterMessage">把一天的使用时长留在上限以内。</p>
+            </div>
+          </div>
+          <div class="meter-footer">
+            <span>连续达标</span>
+            <strong><span id="streakDays">0</span> 天</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="calendar-panel" aria-labelledby="calendarTitle">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">年度记录</p>
+            <h2 id="calendarTitle">自律日历</h2>
+          </div>
+          <div class="calendar-tools">
+            <div class="year-switcher" aria-label="切换年份">
+              <button class="small-icon-button" id="previousYear" type="button" aria-label="上一年">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m12.5 4-6 6 6 6"></path>
+                </svg>
+              </button>
+              <strong id="calendarYear">2026</strong>
+              <button class="small-icon-button" id="nextYear" type="button" aria-label="下一年">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m7.5 4 6 6-6 6"></path>
+                </svg>
+              </button>
+            </div>
+            <a class="export-button" href="/api/export.csv">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5"></path>
+                <path d="M4 13v3h12v-3"></path>
+              </svg>
+              导出记录
+            </a>
+          </div>
+        </div>
+
+        <div class="calendar-scroll" id="calendarScroll">
+          <div class="calendar-inner">
+            <div class="month-row" id="monthRow" aria-hidden="true"></div>
+            <div class="heatmap-layout">
+              <div class="weekday-labels" aria-hidden="true">
+                <span>日</span>
+                <span></span>
+                <span>二</span>
+                <span></span>
+                <span>四</span>
+                <span></span>
+                <span>六</span>
+              </div>
+              <div class="heatmap" id="heatmap" role="grid" aria-label="年度打卡日历"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="calendar-footer">
+          <p id="yearSummary">今年还没有记录，第一格从今天开始。</p>
+          <div class="legend" aria-label="日历颜色说明">
+            <span>未记录 <i class="legend-cell"></i></span>
+            <span>达标 <i class="legend-cell is-met"></i></span>
+            <span>超标 <i class="legend-cell is-over"></i></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="achievement-panel" aria-labelledby="achievementTitle">
+        <div class="collection-heading">
+          <div>
+            <p class="section-kicker">打卡收藏</p>
+            <h2 id="achievementTitle">时间银行</h2>
+          </div>
+          <div class="baseline-stamp">
+            <span>每日参照线</span>
+            <strong>7:00</strong>
+            <small>少用的时间会入账</small>
+          </div>
+        </div>
+
+        <div class="time-ledger">
+          <div class="ledger-balance">
+            <div class="balance-label">
+              <span>屏幕外时间存款</span>
+              <span id="latestDeposit">第一笔存款正在等你</span>
+            </div>
+            <strong id="savedTimeText">0:00</strong>
+            <p id="savedTimeFormula">7 小时 − 当天屏幕时长 = 存下来的时间</p>
+          </div>
+          <div class="ledger-stats">
+            <div>
+              <span>已收藏</span>
+              <strong id="badgeCount">0</strong>
+              <small>枚纪念</small>
+            </div>
+            <div>
+              <span>当前连续</span>
+              <strong id="achievementStreak">0</strong>
+              <small>天</small>
+            </div>
+            <div>
+              <span>下一次加冕</span>
+              <strong id="nextBadgeCount">5</strong>
+              <small>次记录</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="collection-rail stamp-rail">
+          <div class="collection-rail-heading">
+            <div>
+              <span>五天一枚</span>
+              <h3>五日纪念邮票</h3>
+            </div>
+            <p id="nextBadgeText">第一枚邮票，从完成五次记录开始。</p>
+          </div>
+          <div class="five-day-track" id="fiveDayBadgeTrack"></div>
+        </div>
+
+        <div class="collection-rail medal-rail">
+          <div class="collection-rail-heading">
+            <div>
+              <span>七小时参照</span>
+              <h3>屏幕外存款奖章</h3>
+            </div>
+            <p>7 小时是每天的参照线，低于它的每一分钟都会被认真记住。</p>
+          </div>
+          <div class="special-medal-grid" id="specialMedalGrid"></div>
+        </div>
+      </section>
+
+      <section class="exercise-panel" aria-labelledby="exerciseTitle">
+        <div class="exercise-heading">
+          <div>
+            <p class="section-kicker">每周运动计划</p>
+            <h2 id="exerciseTitle">运动星图</h2>
+          </div>
+          <div class="exercise-streak">
+            <span>连续完成</span>
+            <strong id="exerciseStreak">0</strong>
+            <small>天</small>
+          </div>
+        </div>
+        <div class="exercise-layout">
+          <div class="exercise-today">
+            <div class="exercise-subheading">
+              <strong>今天安排</strong>
+              <span id="exerciseWeekRange"></span>
+            </div>
+            <div class="exercise-today-card">
+              <div class="exercise-today-date">
+                <strong id="exerciseTodayDay">周一</strong>
+                <span id="exerciseTodayDate">11月30日</span>
+              </div>
+              <p id="exerciseWeekPlan">今天没有固定运动计划。</p>
+              <span class="exercise-status is-missing" id="exerciseTodayStatus">未记录</span>
+            </div>
+          </div>
+          <div class="exercise-stars">
+            <div class="exercise-subheading">
+              <strong>最近 12 周</strong>
+              <span>完成计划点亮一颗金星</span>
+            </div>
+            <div class="exercise-star-grid" id="exerciseStarGrid" aria-label="运动打卡星星日历"></div>
+            <div class="exercise-star-legend">
+              <span><i>★</i> 完成计划</span>
+              <span>空白表示未完成或未记录</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="weekly-panel" aria-labelledby="weeklyTitle">
+        <div class="section-heading weekly-heading">
+          <div>
+            <p class="section-kicker">每周回顾</p>
+            <h2 id="weeklyTitle">七日生活简报</h2>
+          </div>
+          <div class="weekly-controls">
+            <span class="weekly-status" id="weeklyStatusBadge">正在检查周报</span>
+            <select id="weeklyReportSelect" aria-label="选择历史周报" hidden></select>
+            <a class="export-button" id="weeklyExportLink" href="#" hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5"></path>
+                <path d="M4 13v3h12v-3"></path>
+              </svg>
+              导出简报
+            </a>
+          </div>
+        </div>
+        <div class="weekly-report-body" id="weeklyReportBody">
+          <div class="weekly-empty">
+            <span class="weekly-orbit" aria-hidden="true"></span>
+            <div>
+              <strong>第一份周报还在路上</strong>
+              <p>每周二自动整理过去七天的屏幕时间与生活札记，生成后可导出 Markdown 文档。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="insight-grid">
+        <article class="day-card" aria-labelledby="dayCardTitle">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">当天详情</p>
+              <h2 id="dayCardTitle">今天</h2>
+            </div>
+            <button class="more-button" id="deleteRecordButton" type="button" hidden>
+              删除记录
+            </button>
+          </div>
+          <div id="dayDetail" class="day-detail">
+            <div class="empty-day">
+              <div class="empty-orbit" aria-hidden="true">
+                <span></span>
+              </div>
+              <div>
+                <strong>今天还没有留下记录</strong>
+                <p>上传一张屏幕使用时长截图，完成第一次打卡。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="recent-card" aria-labelledby="recentTitle">
+          <div class="card-heading">
+            <div>
+              <h2 id="recentTitle">最近记录</h2>
+            </div>
+            <span class="record-count" id="recordCount">0 天</span>
+          </div>
+          <div class="recent-list" id="recentList"></div>
+        </article>
+      </section>
+
+      <section class="stats-strip" aria-label="年度统计">
+        <div>
+          <span>累计记录</span>
+          <strong id="statRecorded">0 天</strong>
+        </div>
+        <div>
+          <span>达标率</span>
+          <strong id="statRate">—</strong>
+        </div>
+        <div>
+          <span>平均使用</span>
+          <strong id="statAverage">—</strong>
+        </div>
+        <p>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v18M3 12h18"></path>
+            <circle cx="12" cy="12" r="9"></circle>
+          </svg>
+          不看单次排名，只看长期趋势。
+        </p>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>屏衡 / 本地自律记录</span>
+      <span>记录数据不会离开这台电脑</span>
+    </footer>
+
+    <dialog class="modal journal-modal" id="journalDialog">
+      <div class="modal-card journal-library-card">
+        <div class="modal-heading">
+          <div>
+            <p class="section-kicker">学习与生活</p>
+            <h2>札记库</h2>
+          </div>
+          <button class="modal-close" type="button" data-close-dialog="journalDialog" aria-label="关闭">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="journal-toolbar">
+          <span id="journalCount">0 篇札记</span>
+          <a class="export-button" id="journalExportLink" href="/api/journals/export.md">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5"></path>
+              <path d="M4 13v3h12v-3"></path>
+            </svg>
+            导出全部札记
+          </a>
+        </div>
+
+        <div id="journalIndexView">
+          <div class="journal-index" id="journalIndex"></div>
+          <div class="journal-empty" id="journalEmpty" hidden>
+            <strong>还没有可翻阅的札记</strong>
+            <p>在每日打卡时写下学习与生活，这里会按日期把它们收好。</p>
+          </div>
+        </div>
+
+        <article class="journal-detail" id="journalDetailView" hidden>
+          <button class="journal-back" id="journalBackButton" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m11.5 4-6 6 6 6"></path>
+            </svg>
+            返回札记索引
+          </button>
+          <p class="journal-detail-date" id="journalDetailDate"></p>
+          <div class="journal-detail-meta" id="journalDetailMeta"></div>
+          <div class="journal-detail-text" id="journalDetailText"></div>
+          <a class="journal-detail-source" id="journalDetailSource" href="#" target="_blank" rel="noopener" hidden>
+            查看当天截图
+          </a>
+        </article>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="checkinDialog">
+      <form class="modal-card checkin-form" id="checkinForm" method="dialog">
+        <div class="modal-heading">
+          <div>
+            <p class="section-kicker">每日打卡</p>
+            <h2 id="checkinDialogTitle">上传今天的屏幕时间</h2>
+          </div>
+          <button class="modal-close" type="button" data-close-dialog="checkinDialog" aria-label="关闭">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field-label" for="checkinDate">
+            记录日期
+            <input id="checkinDate" name="date" type="date" required />
+          </label>
+          <div class="existing-note" id="existingRecordNote" hidden></div>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+          <input
+            id="screenshotInput"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/heic,image/heif,image/gif,image/bmp"
+            hidden
+          />
+          <label for="screenshotInput" class="upload-label" id="uploadLabel">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28">
+                <rect x="3.5" y="4.5" width="21" height="19" rx="5"></rect>
+                <path d="M9 15.5 12.5 12l3 3 2.5-2.5 3 3"></path>
+                <circle cx="18.5" cy="9.5" r="1.5"></circle>
+              </svg>
+            </span>
+            <span>
+              <strong>选择或拖入屏幕使用截图</strong>
+              <small>支持 PNG、JPG、WEBP、HEIC，最大 12 MB</small>
+            </span>
+          </label>
+          <div class="preview-panel" id="previewPanel" hidden>
+            <img id="screenshotPreview" alt="待上传的屏幕使用截图预览" />
+            <div class="preview-meta">
+              <strong id="previewFileName">截图</strong>
+              <button class="text-button" id="replaceScreenshot" type="button">更换</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-status" id="aiStatus" role="status" aria-live="polite">
+          <span class="ai-status-dot"></span>
+          <span>选择截图后自动识别总使用时长</span>
+        </div>
+
+        <div class="duration-section">
+          <div class="duration-heading">
+            <span>当天总屏幕使用时长</span>
+            <span id="durationVerdict" class="mini-verdict"></span>
+          </div>
+          <div class="duration-inputs">
+            <label>
+              <input id="durationHours" type="number" min="0" max="24" step="1" inputmode="numeric" />
+              <span>小时</span>
+            </label>
+            <label>
+              <input id="durationMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" />
+              <span>分钟</span>
+            </label>
+          </div>
+          <p class="field-help" id="recognizedEvidence">
+            可以随时手动校正。识别值和图片会一起保存在本机。
+          </p>
+        </div>
+
+        <div class="exercise-checkin-section">
+          <div class="duration-heading">
+            <span>运动计划</span>
+            <span class="optional">当天计划完成情况</span>
+          </div>
+          <p class="exercise-plan-preview" id="checkinExercisePlan">当天未安排运动。</p>
+          <div class="exercise-status-options" role="radiogroup" aria-label="运动计划完成情况">
+            <label>
+              <input type="radio" name="exerciseStatus" value="completed" />
+              <span>完成</span>
+            </label>
+            <label>
+              <input type="radio" name="exerciseStatus" value="incomplete" />
+              <span>未完成</span>
+            </label>
+            <label>
+              <input type="radio" name="exerciseStatus" value="other" />
+              <span>其他</span>
+            </label>
+          </div>
+          <label class="field-label exercise-other-field" id="exerciseOtherField" for="exerciseOtherNote" hidden>
+            其他情况说明
+            <textarea
+              id="exerciseOtherNote"
+              maxlength="500"
+              rows="2"
+              placeholder="例如：下雨改去游泳，或今天身体不适需要休息……"
+            ></textarea>
+          </label>
+        </div>
+
+        <label class="field-label journal-field" for="checkinJournal">
+          学习与生活札记 <span class="optional">选填</span>
+          <textarea
+            id="checkinJournal"
+            name="journal"
+            maxlength="2000"
+            rows="4"
+            placeholder="今天学了什么、完成了什么事，或者此刻的一点感想……"
+          ></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog="checkinDialog">取消</button>
+          <button class="primary-button" id="saveCheckinButton" type="submit">保存这天的记录</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="settingsDialog">
+      <form class="modal-card settings-form" id="settingsForm" method="dialog">
+        <div class="modal-heading">
+          <div>
+            <p class="section-kicker">习惯设置</p>
+            <h2>定义你的屏幕边界</h2>
+          </div>
+          <button class="modal-close" type="button" data-close-dialog="settingsDialog" aria-label="关闭">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="settings-block">
+          <div class="limit-setting-list">
+            <div class="limit-setting-row">
+              <div>
+                <strong>周一至周四</strong>
+                <p>单日屏幕使用上限</p>
+              </div>
+              <div class="duration-inputs settings-duration">
+                <label>
+                  <input id="weekdayThresholdHours" type="number" min="0" max="24" step="1" inputmode="numeric" />
+                  <span>小时</span>
+                </label>
+                <label>
+                  <input id="weekdayThresholdMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" />
+                  <span>分钟</span>
+                </label>
+              </div>
+            </div>
+            <div class="limit-setting-row">
+              <div>
+                <strong>周五至周日</strong>
+                <p>周末单日上限</p>
+              </div>
+              <div class="duration-inputs settings-duration">
+                <label>
+                  <input id="weekendThresholdHours" type="number" min="0" max="24" step="1" inputmode="numeric" />
+                  <span>小时</span>
+                </label>
+                <label>
+                  <input id="weekendThresholdMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" />
+                  <span>分钟</span>
+                </label>
+              </div>
+            </div>
+            <div class="limit-setting-row">
+              <div>
+                <strong>每周总上限</strong>
+                <p>周一到周日累计不超过</p>
+              </div>
+              <div class="duration-inputs settings-duration">
+                <label>
+                  <input id="weeklyThresholdHours" type="number" min="0" max="168" step="1" inputmode="numeric" />
+                  <span>小时</span>
+                </label>
+                <label>
+                  <input id="weeklyThresholdMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" />
+                  <span>分钟</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <p class="field-help">
+            单日达标且本周累计不超过总上限时，当天会点亮为绿色。
+          </p>
+        </div>
+
+        <div class="settings-block exercise-plan-settings">
+          <div class="exercise-plan-settings-heading">
+            <strong>每周运动计划</strong>
+            <p>每行写一个时段，例如“上午：引体向上”。留空表示当天没有固定计划。</p>
+          </div>
+          <div class="exercise-plan-editor">
+            <label>
+              <span>周一</span>
+              <textarea id="planMonday" rows="2"></textarea>
+            </label>
+            <label>
+              <span>周二</span>
+              <textarea id="planTuesday" rows="2"></textarea>
+            </label>
+            <label>
+              <span>周三</span>
+              <textarea id="planWednesday" rows="2"></textarea>
+            </label>
+            <label>
+              <span>周四</span>
+              <textarea id="planThursday" rows="2"></textarea>
+            </label>
+            <label>
+              <span>周五</span>
+              <textarea id="planFriday" rows="2"></textarea>
+            </label>
+            <label>
+              <span>周六</span>
+              <textarea id="planSaturday" rows="2"></textarea>
+            </label>
+            <label>
+              <span>周日</span>
+              <textarea id="planSunday" rows="2"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="connection-card">
+          <div class="connection-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M8 12h8M12 8v8"></path>
+              <circle cx="12" cy="12" r="9"></circle>
+            </svg>
+          </div>
+          <div>
+            <strong id="aiConnectionTitle">正在检查视觉识别</strong>
+            <p id="aiConnectionText">模型密钥只会从本机 .env 文件读取。</p>
+          </div>
+          <span class="connection-badge" id="aiConnectionBadge">检查中</span>
+        </div>
+
+        <p class="privacy-copy">
+          截图、打卡结果和设置存放在项目的 <code>data</code> 目录。密钥不会进入浏览器，也不会写进打卡记录。
+        </p>
+
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog="settingsDialog">取消</button>
+          <button class="primary-button" type="submit">保存设置</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  </body>
+</html>

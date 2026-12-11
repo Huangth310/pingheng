@@ -1,0 +1,16 @@
+{
+  "name": "pingheng-screen-time",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "本地自用的每日手机屏幕使用时长打卡网站",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/create-desktop-shortcut.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "屏衡 · 屏幕时间自律打卡",
+  "short_name": "屏衡",
+  "description": "每天上传一张屏幕使用时长截图，在年度日历里留下克制的证据。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f9f4",
+  "theme_color": "#143a32",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
